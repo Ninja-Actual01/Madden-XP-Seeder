@@ -72,6 +72,8 @@ The compiled mod and its Frosty project source are in [`Franchise Unmod/`](Franc
 
 For **new** franchises with both mods installed, Franchise Unmod must have priority over Start Today. In this Mod Manager, lower entries load later and win conflicts, so put **Franchise Unmod BELOW Start Today**.
 
+After creating the new franchise, run the Madden XP Seeder on that save **before playing the first week** to seed the initial XP pool.
+
 **Tradeoff:** this reverts most of Start Today's franchise tuning back to stock. You keep the visuals and get normal weekly player XP back.
 
-This only affects **new** franchises. To repair an existing save, use the XP Seeder above instead.
+This only affects **new** franchises. For any save that already has zero XP — new or existing — use the XP Seeder above.

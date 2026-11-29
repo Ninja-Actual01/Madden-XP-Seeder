@@ -20,6 +20,10 @@ Franchise Unmod   <-- below Start Today
 
 If Start Today loads last, its franchise data takes over and player XP is disabled again.
 
+## Before you play
+
+After creating the franchise, run `run-xp-seed.cmd` from the root of this repo on the new save **before playing the first week**. Franchise Unmod restores stock franchise data, but the new save still needs its initial XP pool seeded.
+
 ## Tradeoff
 
 Loading Franchise Unmod reverts most of Start Today's franchise tuning back to stock.
@@ -37,7 +41,7 @@ You lose:
 
 This only affects **newly created franchises**. It does not retroactively repair an existing save.
 
-For an existing Start Today save that already has zero XP, use the Madden XP Seeder in the root of this repo instead.
+Run the seeder on the new save before playing. For an existing Start Today save that already has zero XP, use the Madden XP Seeder in the root of this repo instead.
 
 ## Why
 
