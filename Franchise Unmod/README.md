@@ -6,8 +6,8 @@ Restores normal weekly player XP for **new** Start Today franchises.
 
 ## Files
 
-- `Franchise Unmod v1.fbmod` — compiled mod to load in the Mod Manager
-- `Start Today Franchise Unmod v2.fbproject` — Frosty project source, for people who want to inspect or update the mod
+- `Franchise Unmod v1.fbmod` — compiled mod; load it in Frosty Mod Manager from MMC
+- `Start Today Franchise Unmod v2.fbproject` — Frosty project source, for modders who want to inspect or update the mod
 
 ## Load order
 

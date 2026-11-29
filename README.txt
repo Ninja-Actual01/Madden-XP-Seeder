@@ -61,6 +61,8 @@ This release includes both parts:
   - The XP seeder (this folder root)
   - Franchise Unmod mod + Frosty project in the Franchise Unmod\ folder
 
+The .fbmod goes into Frosty Mod Manager from MMC. The .fbproject is for modders who want to inspect or update the mod.
+
 Load order: Franchise Unmod must have priority over Start Today. In this Mod Manager, lower entries load later and win conflicts, so put Franchise Unmod BELOW Start Today.
 
 Tradeoff: loading Franchise Unmod reverts most of Start Today's franchise tuning back to stock. You keep the visuals and get normal weekly player XP back.

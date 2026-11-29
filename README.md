@@ -69,8 +69,8 @@ run-xp-seed.cmd "CAREER-NEW" "CAREER-OTHER" --no-backup
 
 The compiled mod and its Frosty project source are in [`Franchise Unmod/`](Franchise%20Unmod/):
 
-- `Franchise Unmod v1.fbmod` — compiled mod
-- `Start Today Franchise Unmod v2.fbproject` — project file for updating/rebuilding the mod
+- `Franchise Unmod v1.fbmod` — compiled mod; load it in Frosty Mod Manager from MMC
+- `Start Today Franchise Unmod v2.fbproject` — Frosty project source, for modders who want to inspect or update the mod
 
 For **new** franchises with both mods installed, Franchise Unmod must have priority over Start Today. In this Mod Manager, lower entries load later and win conflicts, so put **Franchise Unmod BELOW Start Today**.
 
