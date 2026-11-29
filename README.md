@@ -63,6 +63,15 @@ run-xp-seed.cmd "CAREER-NEW" "CAREER-OTHER" --no-backup
 - `node.exe` is the official unmodified Node.js binary, so Windows Defender is much less likely to flag it than a patched single-file executable. If SmartScreen warns, choose **More info → Run anyway**.
 - You may see a harmless warning: `Schema doesn't exist for this table. Generating generic schema from table header...`
 
-## Franchise Unmod load order
+## Franchise Unmod
+
+The compiled mod and its Frosty project source are in [`Franchise Unmod/`](Franchise%20Unmod/):
+
+- `Franchise Unmod v1.fbmod` — compiled mod
+- `Start Today Franchise Unmod v2.fbproject` — project file for updating/rebuilding the mod
 
 For **new** franchises with both mods installed, Franchise Unmod must have priority over Start Today. In this Mod Manager, lower entries load later and win conflicts, so put **Franchise Unmod BELOW Start Today**.
+
+**Tradeoff:** this reverts most of Start Today's franchise tuning back to stock. You keep the visuals and get normal weekly player XP back.
+
+This only affects **new** franchises. To repair an existing save, use the XP Seeder above instead.

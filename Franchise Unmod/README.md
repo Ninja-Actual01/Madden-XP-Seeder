@@ -1,0 +1,44 @@
+# Franchise Unmod
+
+Restores normal weekly player XP for **new** Start Today franchises.
+
+## Files
+
+- `Franchise Unmod v1.fbmod` — compiled mod to load in the Mod Manager
+- `Start Today Franchise Unmod v2.fbproject` — Frosty project source, for people who want to inspect or update the mod
+
+## Load order
+
+Franchise Unmod must have priority over Start Today.
+
+In this Mod Manager, entries lower in the list load later and win conflicts, so put:
+
+```text
+Start Today
+Franchise Unmod   <-- below Start Today
+```
+
+If Start Today loads last, its franchise data takes over and player XP is disabled again.
+
+## Tradeoff
+
+Loading Franchise Unmod reverts most of Start Today's franchise tuning back to stock.
+
+You keep:
+
+- Start Today visuals
+- Normal weekly player XP
+
+You lose:
+
+- Most of Start Today's franchise tuning
+
+## Scope
+
+This only affects **newly created franchises**. It does not retroactively repair an existing save.
+
+For an existing Start Today save that already has zero XP, use the Madden XP Seeder in the root of this repo instead.
+
+## Why
+
+Start Today intentionally disables in-game player XP in favor of the MyFranchise Tool progression tool. Franchise Unmod restores stock franchise data so weekly XP works again for new franchises.
