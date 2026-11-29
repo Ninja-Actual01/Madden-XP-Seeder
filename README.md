@@ -19,8 +19,9 @@ You will be asked:
 1. **Franchise file name or full path**
    - A bare name like `CAREER-NEW` is looked up in `%USERPROFILE%\Documents\Madden NFL 27\saves`
    - A full path also works, including quoted paths copied from Explorer
-2. **Make a backup beside the original? [Y/n]** — default yes → `CAREER-NEW.bak`
-3. **Seed this file in place? [Y/n]** — default yes
+2. **XP seed style** — donor (default), little, medium, or lots
+3. **Make a backup beside the original? [Y/n]** — default yes → `CAREER-NEW.bak`
+4. **Seed this file in place? [Y/n]** — default yes
 
 When it finishes it prints a summary and waits for a key press before closing.
 
@@ -37,17 +38,27 @@ No sliders, progression tables, roster data, or mod files are touched.
 
 `donor-xp.json` is bundled. It contains the known-good XP values from the verified Start Today save `CAREER-S2DTESTXPSEED`, keyed by player name + position. You do not need to supply a donor save.
 
-Players that are not in the bundled donor (for example, after a weekly roster update) get deterministic fallback XP automatically.
+Players that are not in the bundled donor (for example, after a weekly roster update) get deterministic medium fallback XP automatically.
+
+## XP styles
+
+- **Donor** (default) — verified balanced values from the bundled donor
+- **Little** — about 1k–6k XP per player
+- **Medium** — about 3k–20k XP per player
+- **Lots** — about 10k–75k XP per player
+
+Random values are deterministic: the same player gets the same XP each time. Skill points scale with the chosen style.
 
 ## Options
 
 ```text
-<target> [...]  One or more franchise saves to seed in place
---donor <path>  Donor save or donor-xp.json (default: bundled donor-xp.json)
---no-backup     Skip the same-folder .bak backup
---random        Ignore donor; deterministic random XP for every player
---strict        Fail if any player has no donor match
--h, --help      Full help
+<target> [...]   One or more franchise saves to seed in place
+--donor <path>   Donor save or donor-xp.json (default: bundled donor-xp.json)
+--xp <style>     donor | little | medium | lots (default: donor)
+--no-backup      Skip the same-folder .bak backup
+--random         Alias for --xp medium
+--strict         Fail if any player has no donor match
+-h, --help       Full help
 ```
 
 Examples:
@@ -55,7 +66,9 @@ Examples:
 ```bat
 run-xp-seed.cmd
 run-xp-seed.cmd "CAREER-NEW"
-run-xp-seed.cmd "C:\Users\Ninja\Documents\Madden NFL 27\saves\CAREER-NEW"
+run-xp-seed.cmd "CAREER-NEW" --xp little
+run-xp-seed.cmd "CAREER-NEW" --xp medium
+run-xp-seed.cmd "CAREER-NEW" --xp lots
 run-xp-seed.cmd "CAREER-NEW" "CAREER-OTHER" --no-backup
 ```
 

@@ -16,6 +16,12 @@ const SAVES_DIR = process.env.MADDEN_SAVES_DIR || path.join(os.homedir(), 'Docum
 const FRANCHISE_MODULE = path.join(HERE, 'vendor', 'node_modules', 'madden-franchise', 'dist', 'index.mjs');
 const { FranchiseFile } = await import(pathToFileURL(FRANCHISE_MODULE).href);
 
+const XP_TIERS = {
+  little: { min: 1000, max: 6000, skillChance: 3, skillMax: 1, label: 'LITTLE (1k-6k XP)' },
+  medium: { min: 3000, max: 20000, skillChance: 6, skillMax: 2, label: 'MEDIUM (3k-20k XP)' },
+  lots: { min: 10000, max: 75000, skillChance: 12, skillMax: 4, label: 'LOTS (10k-75k XP)' },
+};
+
 function usage() {
   console.log(`Madden XP Seeder (in-place)
 
@@ -25,45 +31,69 @@ Run with no arguments for interactive mode:
 
 You will be asked for:
   1. The franchise file name (e.g. CAREER-NEW) or a full path
-  2. Whether to make a backup beside the original
-  3. Confirmation before seeding
+  2. XP style: donor / little / medium / lots
+  3. Whether to make a backup beside the original
+  4. Confirmation before seeding
 
 A bare name is resolved against:
   ${SAVES_DIR}
 
 Options (non-interactive mode):
-  <target> [...]  One or more franchise saves to seed in place
-  --donor <path>  Donor save or donor-xp.json (default: bundled donor-xp.json)
-  --no-backup     Skip the same-folder .bak backup
-  --random        Ignore donor; deterministic random XP for every player
-  --strict        Fail if any player has no donor match
-  -h, --help      Show this help
+  <target> [...]   One or more franchise saves to seed in place
+  --donor <path>   Donor save or donor-xp.json (default: bundled donor-xp.json)
+  --xp <style>     donor | little | medium | lots (default: donor)
+  --no-backup      Skip the same-folder .bak backup
+  --random         Alias for --xp medium
+  --strict         Fail if any player has no donor match
+  -h, --help       Show this help
+
+XP styles:
+  donor   Verified balanced XP from the bundled donor (default)
+  little  ~1k-6k XP per player
+  medium  ~3k-20k XP per player
+  lots    ~10k-75k XP per player
 
 Examples:
   run-xp-seed.cmd
   run-xp-seed.cmd "CAREER-NEW"
-  run-xp-seed.cmd "C:\\Users\\Ninja\\Documents\\Madden NFL 27\\saves\\CAREER-NEW"
-  run-xp-seed.cmd "CAREER-NEW" "CAREER-OTHER" --no-backup
+  run-xp-seed.cmd "CAREER-NEW" --xp lots
+  run-xp-seed.cmd "CAREER-NEW" --xp little --no-backup
+  run-xp-seed.cmd "CAREER-NEW" --donor "C:\\path\\to\\seeded-save" --strict
 
 Notes:
   - Modifies the target file itself. Make a backup first.
   - Only Player.ExperiencePoints and Player.SkillPoints are changed.
+  - Random XP is deterministic: the same player gets the same values each time.
 `);
 }
 
+function normalizeXp(raw) {
+  const s = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (['', '1', 'd', 'donor', 'default'].includes(s)) return 'donor';
+  if (['2', 'l', 'little', 'low', 'small'].includes(s)) return 'little';
+  if (['3', 'm', 'medium', 'mid'].includes(s)) return 'medium';
+  if (['4', 'h', 'lots', 'lot', 'high', 'big'].includes(s)) return 'lots';
+  return null;
+}
+
 function parseArgs(argv) {
-  const opt = { donor: null, backup: true, random: false, strict: false, targets: [] };
+  const opt = { donor: null, xpMode: 'donor', backup: true, strict: false, targets: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') return { help: true };
     if (a === '--no-backup') { opt.backup = false; continue; }
     if (a === '--backup') { opt.backup = true; continue; }
-    if (a === '--random') { opt.random = true; continue; }
+    if (a === '--random') { opt.xpMode = 'medium'; continue; }
     if (a === '--strict') { opt.strict = true; continue; }
-    if (a === '--donor') {
+    if (a === '--donor' || a === '--xp') {
       const v = argv[++i];
-      if (v == null) throw new Error('Missing value for --donor');
-      opt.donor = v;
+      if (v == null) throw new Error(`Missing value for ${a}`);
+      if (a === '--donor') opt.donor = v;
+      else {
+        const mode = normalizeXp(v);
+        if (!mode) throw new Error(`Invalid --xp value: ${v} (use donor, little, medium, or lots)`);
+        opt.xpMode = mode;
+      }
       continue;
     }
     if (a.startsWith('--')) throw new Error(`Unknown option: ${a}`);
@@ -104,11 +134,12 @@ function hash32(s) {
   }
   return h >>> 0;
 }
-function fallbackFor(key) {
+function randomFor(key, tierName) {
+  const tier = XP_TIERS[tierName] || XP_TIERS.medium;
   const h = hash32(key);
   return {
-    xp: 500 + (h % 20000),
-    skill: (h % 100) < 5 ? 1 + ((h >>> 8) % 2) : 0,
+    xp: tier.min + (h % (tier.max - tier.min + 1)),
+    skill: (h % 100) < tier.skillChance ? 1 + ((h >>> 16) % tier.skillMax) : 0,
   };
 }
 
@@ -157,23 +188,24 @@ async function seedOne(targetArg, opt, donor) {
     fs.copyFileSync(target, backup);
   }
 
+  const useDonor = opt.xpMode === 'donor';
   const { f, recs } = await openPlayers(target);
-  let usedDonor = 0, fallback = 0, xpTotal = 0, skillTotal = 0, changed = 0;
+  let usedDonor = 0, randomCount = 0, xpTotal = 0, skillTotal = 0, changed = 0;
 
   for (const rec of recs) {
     if (rec.isEmpty) continue;
     const key = keyOf(rec);
-    let v = opt.random ? null : donor.map[key];
-    if (v && Number.isFinite(Number(v.xp))) {
+    let v = useDonor ? donor.map[key] : null;
+    if (useDonor && v && Number.isFinite(Number(v.xp))) {
       rec.ExperiencePoints = Number(v.xp) || 0;
       rec.SkillPoints = Number(v.skill) || 0;
       usedDonor++;
     } else {
-      if (opt.strict && !opt.random) throw new Error(`No donor match for player: ${key}`);
-      v = fallbackFor(key);
+      if (opt.strict && useDonor) throw new Error(`No donor match for player: ${key}`);
+      v = randomFor(key, useDonor ? 'medium' : opt.xpMode);
       rec.ExperiencePoints = v.xp;
       rec.SkillPoints = v.skill;
-      fallback++;
+      randomCount++;
     }
     xpTotal += Number(rec.fields.ExperiencePoints && rec.fields.ExperiencePoints.value) || 0;
     skillTotal += Number(rec.fields.SkillPoints && rec.fields.SkillPoints.value) || 0;
@@ -183,8 +215,8 @@ async function seedOne(targetArg, opt, donor) {
   const after = sha(target);
 
   console.log(`file:     ${target}`);
-  console.log(`donor:    ${opt.random ? 'RANDOM' : donor.label}`);
-  console.log(`players:  ${changed} (donor=${usedDonor}, fallback=${fallback})`);
+  console.log(`mode:     ${useDonor ? donor.label : XP_TIERS[opt.xpMode].label}`);
+  console.log(`players:  ${changed} (donor=${usedDonor}, random=${randomCount})`);
   console.log(`seeded:   xp=${xpTotal} skill=${skillTotal}`);
   console.log(`backup:   ${backup || 'none'}`);
   console.log(`before:   ${before}`);
@@ -210,6 +242,16 @@ async function main() {
       const raw = await rl.question('Franchise file name or full path: ');
       opt.targets.push(resolveTarget(raw));
 
+      console.log('\nXP seed style:');
+      console.log('  1) Donor - verified balanced (default)');
+      console.log('  2) Little random XP (1k-6k)');
+      console.log('  3) Medium random XP (3k-20k)');
+      console.log('  4) Lots of random XP (10k-75k)');
+      const styleRaw = await rl.question('Choose [1]: ');
+      const mode = normalizeXp(styleRaw || '1');
+      if (!mode) throw new Error(`Unknown XP style: ${styleRaw}`);
+      opt.xpMode = mode;
+
       opt.backup = await askYes(rl, 'Make a backup beside the original? [Y/n]: ', true);
       const proceed = await askYes(rl, 'Seed this file in place? [Y/n]: ', true);
       if (!proceed) { console.log('Cancelled.'); return; }
@@ -218,8 +260,9 @@ async function main() {
     }
   }
 
-  const donor = opt.random ? { map: {}, label: 'RANDOM' } : await loadDonor(opt.donor);
-  if (!opt.random && !Object.keys(donor.map).length) throw new Error('Donor map is empty.');
+  const useDonor = opt.xpMode === 'donor';
+  const donor = useDonor ? await loadDonor(opt.donor) : { map: {}, label: XP_TIERS[opt.xpMode].label };
+  if (useDonor && !Object.keys(donor.map).length) throw new Error('Donor map is empty.');
   for (const t of opt.targets) await seedOne(t, opt, donor);
 }
 
