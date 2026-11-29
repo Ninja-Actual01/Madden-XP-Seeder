@@ -2,6 +2,8 @@
 
 Restores normal weekly player XP for **new** Start Today franchises.
 
+> **Madden NFL 27 only.** These mod/project files are for Madden NFL 27. Madden NFL 26 players do not need the XP Seeder; use the mod setup appropriate for 26 instead.
+
 ## Files
 
 - `Franchise Unmod v1.fbmod` — compiled mod to load in the Mod Manager

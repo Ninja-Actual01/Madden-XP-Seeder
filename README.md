@@ -1,6 +1,8 @@
 # Madden XP Seeder
 
-A portable Windows tool that seeds player XP and skill points into an existing Madden NFL 27 franchise save **in place**.
+A portable Windows tool that seeds player XP and skill points into an existing **Madden NFL 27** franchise save **in place**.
+
+> **Madden NFL 27 only.** This tool and the Franchise Unmod files in this repo are for Madden NFL 27. Madden NFL 26 players do not need the XP Seeder; they should use the mod setup appropriate for 26 instead.
 
 Built for Start Today franchises where weekly player XP is disabled. Run it on a newly created save and normal weekly upgrades come back.
 
