@@ -21,6 +21,7 @@ It will ask:
        - 2) Little random XP (~1k-6k)
        - 3) Medium random XP (~3k-20k)
        - 4) Lots of random XP (~10k-75k)
+       - 5) Zero XP (no XP, no skill points)
 
   3. Make a backup beside the original? [Y/n]
        - Default: yes -> CAREER-NEW.bak
@@ -44,6 +45,7 @@ XP styles
   2) Little - ~1k-6k XP per player
   3) Medium - ~3k-20k XP per player
   4) Lots   - ~10k-75k XP per player
+  5) Zero   - no XP and no skill points
 
 Random XP is deterministic: the same player gets the same XP each time. Skill points scale with the chosen style.
 
@@ -51,7 +53,7 @@ Non-interactive options
 -----------------------
   <target> [...]   One or more franchise saves to seed in place
   --donor <path>   Donor save or donor-xp.json (default: bundled donor-xp.json)
-  --xp <style>     donor | little | medium | lots (default: donor)
+  --xp <style>     donor | little | medium | lots | zero (default: donor)
   --no-backup      Skip the same-folder .bak backup
   --random         Alias for --xp medium
   --strict         Fail if any player has no donor match

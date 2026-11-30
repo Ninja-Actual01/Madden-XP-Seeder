@@ -19,7 +19,7 @@ You will be asked:
 1. **Franchise file name or full path**
    - A bare name like `CAREER-NEW` is looked up in `%USERPROFILE%\Documents\Madden NFL 27\saves`
    - A full path also works, including quoted paths copied from Explorer
-2. **XP seed style** — donor (default), little, medium, or lots
+2. **XP seed style** — donor (default), little, medium, lots, or zero
 3. **Make a backup beside the original? [Y/n]** — default yes → `CAREER-NEW.bak`
 4. **Seed this file in place? [Y/n]** — default yes
 
@@ -46,6 +46,7 @@ Players that are not in the bundled donor (for example, after a weekly roster up
 - **Little** — about 1k–6k XP per player
 - **Medium** — about 3k–20k XP per player
 - **Lots** — about 10k–75k XP per player
+- **Zero** — no XP and no skill points
 
 Random values are deterministic: the same player gets the same XP each time. Skill points scale with the chosen style.
 
@@ -54,7 +55,7 @@ Random values are deterministic: the same player gets the same XP each time. Ski
 ```text
 <target> [...]   One or more franchise saves to seed in place
 --donor <path>   Donor save or donor-xp.json (default: bundled donor-xp.json)
---xp <style>     donor | little | medium | lots (default: donor)
+--xp <style>     donor | little | medium | lots | zero (default: donor)
 --no-backup      Skip the same-folder .bak backup
 --random         Alias for --xp medium
 --strict         Fail if any player has no donor match
@@ -69,6 +70,7 @@ run-xp-seed.cmd "CAREER-NEW"
 run-xp-seed.cmd "CAREER-NEW" --xp little
 run-xp-seed.cmd "CAREER-NEW" --xp medium
 run-xp-seed.cmd "CAREER-NEW" --xp lots
+run-xp-seed.cmd "CAREER-NEW" --xp zero
 run-xp-seed.cmd "CAREER-NEW" "CAREER-OTHER" --no-backup
 ```
 

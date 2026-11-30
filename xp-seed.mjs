@@ -20,6 +20,7 @@ const XP_TIERS = {
   little: { min: 1000, max: 6000, skillChance: 3, skillMax: 1, label: 'LITTLE (1k-6k XP)' },
   medium: { min: 3000, max: 20000, skillChance: 6, skillMax: 2, label: 'MEDIUM (3k-20k XP)' },
   lots: { min: 10000, max: 75000, skillChance: 12, skillMax: 4, label: 'LOTS (10k-75k XP)' },
+  zero: { min: 0, max: 0, skillChance: 0, skillMax: 0, label: 'ZERO (no XP)' },
 };
 
 function usage() {
@@ -31,7 +32,7 @@ Run with no arguments for interactive mode:
 
 You will be asked for:
   1. The franchise file name (e.g. CAREER-NEW) or a full path
-  2. XP style: donor / little / medium / lots
+  2. XP style: donor / little / medium / lots / zero
   3. Whether to make a backup beside the original
   4. Confirmation before seeding
 
@@ -41,7 +42,7 @@ A bare name is resolved against:
 Options (non-interactive mode):
   <target> [...]   One or more franchise saves to seed in place
   --donor <path>   Donor save or donor-xp.json (default: bundled donor-xp.json)
-  --xp <style>     donor | little | medium | lots (default: donor)
+  --xp <style>     donor | little | medium | lots | zero (default: donor)
   --no-backup      Skip the same-folder .bak backup
   --random         Alias for --xp medium
   --strict         Fail if any player has no donor match
@@ -52,11 +53,13 @@ XP styles:
   little  ~1k-6k XP per player
   medium  ~3k-20k XP per player
   lots    ~10k-75k XP per player
+  zero    No XP and no skill points
 
 Examples:
   run-xp-seed.cmd
   run-xp-seed.cmd "CAREER-NEW"
   run-xp-seed.cmd "CAREER-NEW" --xp lots
+  run-xp-seed.cmd "CAREER-NEW" --xp zero
   run-xp-seed.cmd "CAREER-NEW" --xp little --no-backup
   run-xp-seed.cmd "CAREER-NEW" --donor "C:\\path\\to\\seeded-save" --strict
 
@@ -73,6 +76,7 @@ function normalizeXp(raw) {
   if (['2', 'l', 'little', 'low', 'small'].includes(s)) return 'little';
   if (['3', 'm', 'medium', 'mid'].includes(s)) return 'medium';
   if (['4', 'h', 'lots', 'lot', 'high', 'big'].includes(s)) return 'lots';
+  if (['5', 'z', 'zero', 'none'].includes(s)) return 'zero';
   return null;
 }
 
@@ -247,6 +251,7 @@ async function main() {
       console.log('  2) Little random XP (1k-6k)');
       console.log('  3) Medium random XP (3k-20k)');
       console.log('  4) Lots of random XP (10k-75k)');
+      console.log('  5) Zero XP (no XP, no skill points)');
       const styleRaw = await rl.question('Choose [1]: ');
       const mode = normalizeXp(styleRaw || '1');
       if (!mode) throw new Error(`Unknown XP style: ${styleRaw}`);
